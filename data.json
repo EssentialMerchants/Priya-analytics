@@ -1,4 +1,10 @@
 {
-  "updated_at": null,
-  "weeks": []
+  "updated_at": "2026-12-13T22:26:44Z",
+  "weeks": [
+    {
+      "week_start": "2026-12-07",
+      "videos": 0,
+      "spend_usd": 9.02
+    }
+  ]
 }
