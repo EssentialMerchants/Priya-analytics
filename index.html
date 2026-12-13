@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Priya Raman · Channel Analytics</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#0f0b1f; --panel:#1a1433; --panel2:#221a42; --line:#342a5e;
+    --text:#f3f0ff; --muted:#a89fd0;
+    --pink:#ff4fa3; --orange:#ff9a3d; --yellow:#ffd23f; --green:#2ee6a6;
+    --cyan:#3ad7ff; --violet:#9b6bff; --red:#ff5c6c;
+    --grad:linear-gradient(120deg,#ff4fa3 0%,#ff9a3d 35%,#ffd23f 60%,#2ee6a6 80%,#3ad7ff 100%);
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;line-height:1.45}
+  body{background:
+      radial-gradient(900px 500px at 10% -10%,rgba(255,79,163,.18),transparent 60%),
+      radial-gradient(800px 500px at 100% 0%,rgba(58,215,255,.16),transparent 60%),
+      radial-gradient(700px 600px at 50% 120%,rgba(46,230,166,.12),transparent 60%),var(--bg);
+    min-height:100vh}
+  .wrap{max-width:1200px;margin:0 auto;padding:24px 18px 60px}
+  header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-bottom:22px}
+  .brand{display:flex;align-items:center;gap:14px}
+  .logo{width:52px;height:52px;border-radius:16px;background:var(--grad);display:grid;place-items:center;
+    font-weight:800;font-size:22px;color:#1a1033;box-shadow:0 8px 30px rgba(255,79,163,.35)}
+  h1{margin:0;font-size:clamp(20px,3vw,28px);letter-spacing:-.02em}
+  h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);font-size:14px;margin-top:2px}
+  .actions{display:flex;flex-wrap:wrap;gap:8px}
+  button,.btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--text);
+    padding:9px 14px;border-radius:12px;font:inherit;font-size:14px;cursor:pointer;transition:.15s}
+  button:hover,.btn:hover{border-color:var(--violet);transform:translateY(-1px)}
+  .primary{background:var(--grad);color:#1a1033;border:none;font-weight:700}
+  .danger{color:var(--red)}
+  .grid{display:grid;gap:14px}
+  .kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:16px}
+  .card{background:linear-gradient(180deg,var(--panel),#160f2c);border:1px solid var(--line);
+    border-radius:var(--radius);padding:16px;position:relative;overflow:hidden}
+  .kpi::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--c,var(--pink))}
+  .kpi .label{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+  .kpi .value{font-size:clamp(22px,3vw,30px);font-weight:800;margin-top:6px;letter-spacing:-.02em}
+  .kpi .note{font-size:12px;color:var(--muted);margin-top:4px}
+  .pos{color:var(--green)} .neg{color:var(--red)}
+  .charts{grid-template-columns:repeat(auto-fit,minmax(320px,1fr));margin-bottom:16px}
+  .card h2{margin:0 0 10px;font-size:16px;display:flex;align-items:center;gap:8px}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--c)}
+  .chart-box{position:relative;height:250px}
+  .progress-list{display:grid;gap:14px}
+  .prog .row{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}
+  .bar{height:12px;background:#120c26;border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+  .bar i{display:block;height:100%;border-radius:99px;background:var(--c);width:0;transition:width .6s}
+  .prog small{color:var(--muted);font-size:12px}
+  form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  label{font-size:12px;color:var(--muted);display:grid;gap:4px}
+  input{background:#120c26;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px 10px;font:inherit;font-size:14px;width:100%}
+  input:focus{outline:2px solid var(--violet);border-color:transparent}
+  fieldset{border:1px dashed var(--line);border-radius:14px;padding:12px;margin:0;grid-column:1/-1;
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  legend{color:var(--muted);font-size:12px;padding:0 6px}
+  .form-actions{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+  .table-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px;min-width:820px}
+  th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+  th:first-child,td:first-child{text-align:left}
+  th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+  tr:hover td{background:rgba(155,107,255,.06)}
+  .tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700}
+  .tag.ok{background:rgba(46,230,166,.15);color:var(--green)}
+  .tag.bad{background:rgba(255,92,108,.15);color:var(--red)}
+  .settings{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+  .empty{text-align:center;color:var(--muted);padding:30px 10px}
+  .banner{border-radius:14px;padding:10px 14px;font-size:13px;margin-bottom:14px;display:none}
+  .banner.show{display:block}
+  .banner.sample{background:rgba(255,210,63,.12);border:1px solid rgba(255,210,63,.4);color:var(--yellow)}
+  textarea{width:100%;min-height:90px;background:#120c26;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px;font:13px ui-monospace,Menlo,Consolas,monospace}
+  details summary{cursor:pointer;color:var(--muted);font-size:14px}
+  .section-title{font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:26px 0 10px}
+  footer{color:var(--muted);font-size:12px;text-align:center;margin-top:30px}
+  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--panel2);
+    border:1px solid var(--violet);padding:10px 16px;border-radius:12px;font-size:14px;transition:.3s;z-index:9}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  @media (max-width:560px){.chart-box{height:220px}.wrap{padding:16px 12px 50px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">PR</div>
+      <div>
+        <h1><span>Priya Raman</span> · Channel Analytics</h1>
+        <div class="sub">Essential Creations · TikTok @essential_creation · YouTube Essential Creations</div>
+        <div class="sub" id="autoNote" style="color:var(--green)"></div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="primary" onclick="document.getElementById('entry').scrollIntoView({behavior:'smooth'})">+ Add week</button>
+      <button onclick="exportJSON()">Export backup</button>
+      <button onclick="document.getElementById('importFile').click()">Import backup</button>
+      <input type="file" id="importFile" accept=".json,.csv" hidden>
+    </div>
+  </header>
+
+  <div id="sampleBanner" class="banner sample">You're looking at <b>sample data</b>, not your real numbers. Press "Clear all data" in Settings before you add real weeks.</div>
+
+  <section class="grid kpis" id="kpis"></section>
+
+  <section class="grid charts">
+    <div class="card"><h2><span class="dot" style="--c:var(--pink)"></span>Spend vs revenue (£ per week)</h2><div class="chart-box"><canvas id="cMoney"></canvas></div></div>
+    <div class="card"><h2><span class="dot" style="--c:var(--cyan)"></span>Views by platform</h2><div class="chart-box"><canvas id="cViews"></canvas></div></div>
+    <div class="card"><h2><span class="dot" style="--c:var(--green)"></span>Audience growth</h2><div class="chart-box"><canvas id="cFollow"></canvas></div></div>
+    <div class="card"><h2><span class="dot" style="--c:var(--yellow)"></span>Hook &amp; retention (%)</h2><div class="chart-box"><canvas id="cRet"></canvas></div></div>
+    <div class="card"><h2><span class="dot" style="--c:var(--orange)"></span>Cost per 1,000 views (£)</h2><div class="chart-box"><canvas id="cCpm"></canvas></div></div>
+    <div class="card"><h2><span class="dot" style="--c:var(--violet)"></span>Revenue mix (all time, £)</h2><div class="chart-box"><canvas id="cMix"></canvas></div></div>
+  </section>
+
+  <div class="section-title">Milestones</div>
+  <section class="card"><div class="progress-list" id="progress"></div></section>
+
+  <div class="section-title" id="entry">Add or update a week</div>
+  <section class="card">
+    <form id="form" autocomplete="off">
+      <label>Week starting (Monday)<input type="date" name="week_start" required></label>
+      <label>Videos posted<input type="number" name="videos" min="0" step="1"></label>
+      <label>Naive spend ($)<input type="number" name="spend_usd" min="0" step="0.01"></label>
+      <label>TikTok views<input type="number" name="tt_views" min="0" step="1"></label>
+      <label>YouTube views<input type="number" name="yt_views" min="0" step="1"></label>
+      <label>TikTok followers (total)<input type="number" name="tt_followers" min="0" step="1"></label>
+      <label>YouTube subscribers (total)<input type="number" name="yt_subs" min="0" step="1"></label>
+      <label>Stayed past 3s (%)<input type="number" name="hold_3s_pct" min="0" max="100" step="0.1"></label>
+      <label>Average % watched<input type="number" name="avg_watch_pct" min="0" max="100" step="0.1"></label>
+      <fieldset>
+        <legend>Revenue this week (£)</legend>
+        <label>Affiliate<input type="number" name="rev_affiliate" min="0" step="0.01"></label>
+        <label>Sponsors<input type="number" name="rev_sponsors" min="0" step="0.01"></label>
+        <label>MSP / AI leads (value won)<input type="number" name="rev_leads" min="0" step="0.01"></label>
+        <label>Platform ads / rewards<input type="number" name="rev_ads" min="0" step="0.01"></label>
+      </fieldset>
+      <div class="form-actions">
+        <button type="submit" class="primary">Save week</button>
+        <button type="reset">Clear form</button>
+      </div>
+    </form>
+    <details style="margin-top:14px">
+      <summary>Paste the CSV line from your Monday summary</summary>
+      <p style="font-size:13px;color:var(--muted)">One or more lines in this order: week_start, videos, spend_usd, tt_views, yt_views, tt_followers, yt_subs, hold_3s_pct, avg_watch_pct, rev_affiliate, rev_sponsors, rev_leads, rev_ads. A header line is fine.</p>
+      <textarea id="csvPaste" placeholder="2026-12-14,3,9.80,1200,640,85,22,61,48,,,,"></textarea>
+      <div style="margin-top:8px"><button onclick="pasteCSV()">Add from CSV</button></div>
+    </details>
+  </section>
+
+  <div class="section-title">All weeks</div>
+  <section class="card table-wrap"><div id="table"></div></section>
+
+  <div class="section-title">Settings</div>
+  <section class="card">
+    <div class="grid settings">
+      <label>£ per $1 (exchange rate)<input type="number" id="sRate" step="0.01" min="0"></label>
+      <label>Monthly spend cap ($)<input type="number" id="sCap" step="1" min="0"></label>
+      <label>Monthly break-even target (£)<input type="number" id="sBreak" step="1" min="0"></label>
+      <label>TikTok follower goal<input type="number" id="sTT" step="100" min="0"></label>
+      <label>YouTube subscriber goal<input type="number" id="sYT" step="100" min="0"></label>
+    </div>
+    <div class="form-actions" style="margin-top:12px">
+      <button onclick="saveSettings()">Save settings</button>
+      <button onclick="loadSample()">Load sample data</button>
+      <button onclick="downloadCSV()">Download CSV</button>
+      <button class="danger" onclick="clearAll()">Clear all data</button>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin:12px 0 0">Your data is saved in this browser only. Nothing is sent anywhere. Export a backup now and then, and import it on another device.</p>
+  </section>
+
+  <footer>Essential Creations Media · run on Naive · every post is AI-generated and labelled as such</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY='priya-analytics-v1';
+const FIELDS=['week_start','videos','spend_usd','tt_views','yt_views','tt_followers','yt_subs','hold_3s_pct','avg_watch_pct','rev_affiliate','rev_sponsors','rev_leads','rev_ads'];
+const DEFAULTS={rate:0.75,cap:65,breakEven:30,ttGoal:10000,ytGoal:1000};
+let state={weeks:[],settings:{...DEFAULTS},sample:false};
+let autoWeeks=[];               // rows from data.json, written each Monday by the summary task
+const REV=['rev_affiliate','rev_sponsors','rev_leads','rev_ads'];
+const charts={};
+
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&Array.isArray(s.weeks)){state={...state,...s,settings:{...DEFAULTS,...(s.settings||{})}};}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){toast('Could not save in this browser');}}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200);}
+const n=v=>(v===''||v==null||isNaN(+v))?null:+v;
+const z=v=>n(v)??0;
+const gbp=v=>'£'+(v??0).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});
+const int=v=>v==null?'–':Math.round(v).toLocaleString('en-GB');
+// Combine: data.json supplies the channel numbers; this browser supplies revenue (and any weeks added by hand).
+function combined(){
+  if(state.sample) return state.weeks.map(w=>({...w}));
+  const map=new Map();
+  state.weeks.forEach(w=>map.set(w.week_start,{...w,_auto:false}));
+  autoWeeks.forEach(a=>{
+    const local=map.get(a.week_start)||{};
+    const row={...a,_auto:true};
+    REV.forEach(k=>{row[k]=local[k]??'';});
+    map.set(a.week_start,row);
+  });
+  return [...map.values()];
+}
+const sorted=()=>combined().sort((a,b)=>a.week_start.localeCompare(b.week_start));
+
+function derive(w){
+  const rate=state.settings.rate;
+  const spend=z(w.spend_usd)*rate;
+  const rev=z(w.rev_affiliate)+z(w.rev_sponsors)+z(w.rev_leads)+z(w.rev_ads);
+  const views=z(w.tt_views)+z(w.yt_views);
+  return {spend,rev,profit:rev-spend,views,cpm:views>0?spend/views*1000:null,cpv:z(w.videos)>0?spend/z(w.videos):null};
+}
+
+function upsert(w){
+  const i=state.weeks.findIndex(x=>x.week_start===w.week_start);
+  if(i>=0)state.weeks[i]=w;else state.weeks.push(w);
+}
+
+function renderKPIs(){
+  const ws=sorted(),d=ws.map(derive);
+  const spend=d.reduce((a,x)=>a+x.spend,0),rev=d.reduce((a,x)=>a+x.rev,0),views=d.reduce((a,x)=>a+x.views,0);
+  const vids=ws.reduce((a,w)=>a+z(w.videos),0);
+  const last=ws[ws.length-1]||{};
+  const profit=rev-spend,roi=spend>0?(profit/spend*100):null;
+  const last4=d.slice(-4),avgWeekSpend=last4.length?last4.reduce((a,x)=>a+x.spend,0)/last4.length:0;
+  const monthly=avgWeekSpend*52/12;
+  const capGBP=state.settings.cap*state.settings.rate;
+  const k=[
+    ['Total spend',gbp(spend),`${vids} videos · ${gbp(vids?spend/vids:0)} each`,'var(--pink)'],
+    ['Total revenue',gbp(rev),'affiliate · sponsors · leads · ads','var(--green)'],
+    ['Net profit',`<span class="${profit>=0?'pos':'neg'}">${profit<0?'−':''}${gbp(Math.abs(profit))}</span>`,roi==null?'no spend yet':`return ${roi.toFixed(0)}%`,'var(--yellow)'],
+    ['Cost per 1k views',views?gbp(spend/views*1000):'–',`${int(views)} views total`,'var(--orange)'],
+    ['Monthly spend pace',gbp(monthly),`${capGBP?Math.round(monthly/capGBP*100):0}% of your ${gbp(capGBP)} cap`,'var(--cyan)'],
+    ['Audience',int(z(last.tt_followers)+z(last.yt_subs)),`TikTok ${int(n(last.tt_followers))} · YouTube ${int(n(last.yt_subs))}`,'var(--violet)'],
+  ];
+  document.getElementById('kpis').innerHTML=k.map(([l,v,s,c])=>`<div class="card kpi" style="--c:${c}"><div class="label">${l}</div><div class="value">${v}</div><div class="note">${s}</div></div>`).join('');
+}
+
+function renderProgress(){
+  const ws=sorted(),last=ws[ws.length-1]||{},s=state.settings,d=ws.map(derive);
+  const last4=d.slice(-4),wk=last4.length?last4.reduce((a,x)=>a+x.rev,0)/last4.length:0;
+  const monthRev=wk*52/12;
+  const items=[
+    ['Monthly break-even',monthRev,s.breakEven,'var(--green)',`${gbp(monthRev)} a month (average of last 4 weeks) vs target ${gbp(s.breakEven)}`],
+    ['TikTok followers',z(last.tt_followers),s.ttGoal,'var(--pink)',`Creator Rewards also needs 100k views in 30 days and videos over 1 minute`],
+    ['YouTube subscribers',z(last.yt_subs),s.ytGoal,'var(--cyan)',`Entry thresholds rise for new channels from 1 Feb 2027; check YouTube Studio`],
+  ];
+  document.getElementById('progress').innerHTML=items.map(([l,v,g,c,note])=>{
+    const p=g>0?Math.min(100,v/g*100):0;
+    return `<div class="prog"><div class="row"><b>${l}</b><span>${l.includes('break')?gbp(v):int(v)} / ${l.includes('break')?gbp(g):int(g)} · ${p.toFixed(0)}%</span></div><div class="bar"><i style="--c:${c};width:${p}%"></i></div><small>${note}</small></div>`;
+  }).join('');
+}
+
+function renderTable(){
+  const ws=sorted().reverse();
+  if(!ws.length){document.getElementById('table').innerHTML='<div class="empty">No weeks yet. Add your first week above, or load sample data in Settings to see how it works.</div>';return;}
+  const rows=ws.map(w=>{const d=derive(w);return `<tr>
+    <td>${w.week_start}${w._auto?' <span class="tag ok" title="Added automatically from data.json">auto</span>':''}</td><td>${int(n(w.videos))}</td><td>${gbp(d.spend)}</td><td>${int(n(w.tt_views))}</td><td>${int(n(w.yt_views))}</td>
+    <td>${int(n(w.tt_followers))}</td><td>${int(n(w.yt_subs))}</td><td>${n(w.hold_3s_pct)??'–'}${n(w.hold_3s_pct)!=null?'%':''}</td>
+    <td>${n(w.avg_watch_pct)??'–'}${n(w.avg_watch_pct)!=null?'%':''}</td><td>${d.cpm==null?'–':gbp(d.cpm)}</td><td>${gbp(d.rev)}</td>
+    <td><span class="tag ${d.profit>=0?'ok':'bad'}">${d.profit<0?'−':''}${gbp(Math.abs(d.profit))}</span></td>
+    <td><button onclick="editWeek('${w.week_start}')">Edit</button> <button class="danger" onclick="delWeek('${w.week_start}')">✕</button></td></tr>`}).join('');
+  document.getElementById('table').innerHTML=`<table><thead><tr><th>Week</th><th>Videos</th><th>Spend</th><th>TikTok views</th><th>YT views</th><th>TT followers</th><th>YT subs</th><th>3s hold</th><th>Avg watched</th><th>£ / 1k views</th><th>Revenue</th><th>Profit</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+Chart.defaults.color='#a89fd0';Chart.defaults.borderColor='rgba(168,159,208,.12)';
+Chart.defaults.font.family='"Segoe UI",system-ui,sans-serif';
+function mk(id,cfg){if(charts[id])charts[id].destroy();charts[id]=new Chart(document.getElementById(id),cfg);}
+const base={responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{boxWidth:12,usePointStyle:true}}}};
+function renderCharts(){
+  if(typeof Chart==='undefined')return;
+  const ws=sorted(),d=ws.map(derive),L=ws.map(w=>{const t=new Date(w.week_start+'T00:00');return t.toLocaleDateString('en-GB',{day:'numeric',month:'short'});});
+  mk('cMoney',{type:'bar',data:{labels:L,datasets:[
+    {label:'Spend',data:d.map(x=>+x.spend.toFixed(2)),backgroundColor:'#ff4fa3',borderRadius:6},
+    {label:'Revenue',data:d.map(x=>+x.rev.toFixed(2)),backgroundColor:'#2ee6a6',borderRadius:6},
+    {label:'Profit',type:'line',data:d.map(x=>+x.profit.toFixed(2)),borderColor:'#ffd23f',backgroundColor:'#ffd23f',tension:.35,pointRadius:3}]},options:base});
+  mk('cViews',{type:'bar',data:{labels:L,datasets:[
+    {label:'TikTok',data:ws.map(w=>z(w.tt_views)),backgroundColor:'#ff4fa3',borderRadius:6,stack:'v'},
+    {label:'YouTube',data:ws.map(w=>z(w.yt_views)),backgroundColor:'#3ad7ff',borderRadius:6,stack:'v'}]},
+    options:{...base,scales:{x:{stacked:true},y:{stacked:true}}}});
+  mk('cFollow',{type:'line',data:{labels:L,datasets:[
+    {label:'TikTok followers',data:ws.map(w=>n(w.tt_followers)),borderColor:'#ff4fa3',backgroundColor:'rgba(255,79,163,.15)',fill:true,tension:.35},
+    {label:'YouTube subscribers',data:ws.map(w=>n(w.yt_subs)),borderColor:'#2ee6a6',backgroundColor:'rgba(46,230,166,.15)',fill:true,tension:.35}]},options:base});
+  mk('cRet',{type:'line',data:{labels:L,datasets:[
+    {label:'Stayed past 3s',data:ws.map(w=>n(w.hold_3s_pct)),borderColor:'#ffd23f',tension:.35},
+    {label:'Average % watched',data:ws.map(w=>n(w.avg_watch_pct)),borderColor:'#ff9a3d',tension:.35}]},
+    options:{...base,scales:{y:{min:0,max:100}}}});
+  mk('cCpm',{type:'line',data:{labels:L,datasets:[
+    {label:'£ per 1,000 views',data:d.map(x=>x.cpm==null?null:+x.cpm.toFixed(2)),borderColor:'#ff9a3d',backgroundColor:'rgba(255,154,61,.18)',fill:true,tension:.35}]},
+    options:{...base,plugins:{...base.plugins,legend:{display:false}}}});
+  const mix=['rev_affiliate','rev_sponsors','rev_leads','rev_ads'].map(k=>ws.reduce((a,w)=>a+z(w[k]),0));
+  mk('cMix',{type:'doughnut',data:{labels:['Affiliate','Sponsors','MSP / AI leads','Platform ads'],datasets:[{data:mix,backgroundColor:['#9b6bff','#ffd23f','#2ee6a6','#3ad7ff'],borderColor:'#1a1433',borderWidth:3}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'bottom',labels:{boxWidth:12,usePointStyle:true}}}}});
+}
+
+function renderSettings(){const s=state.settings;sRate.value=s.rate;sCap.value=s.cap;sBreak.value=s.breakEven;sTT.value=s.ttGoal;sYT.value=s.ytGoal;}
+function render(){document.getElementById('sampleBanner').classList.toggle('show',!!state.sample);renderKPIs();renderProgress();renderTable();renderCharts();}
+
+document.getElementById('form').addEventListener('submit',e=>{
+  e.preventDefault();const f=new FormData(e.target),w={};
+  FIELDS.forEach(k=>{const v=f.get(k);w[k]=k==='week_start'?v:(v===''?'':+v);});
+  if(state.sample){state.weeks=[];state.sample=false;}
+  upsert(w);save();render();e.target.reset();toast('Week '+w.week_start+' saved');
+});
+function editWeek(ws){const w=sorted().find(x=>x.week_start===ws);if(!w)return;const f=document.getElementById('form');FIELDS.forEach(k=>f.elements[k].value=w[k]??'');document.getElementById('entry').scrollIntoView({behavior:'smooth'});}
+function delWeek(ws){
+  const isAuto=autoWeeks.some(a=>a.week_start===ws);
+  if(!confirmDelete(isAuto?'your revenue for week '+ws+' (the channel numbers come from data.json and stay)':'week '+ws))return;
+  state.weeks=state.weeks.filter(x=>x.week_start!==ws);save();render();toast('Deleted');}
+function confirmDelete(what){return window.confirm?window.confirm('Delete '+what+'?'):true;}
+function saveSettings(){state.settings={rate:+sRate.value||DEFAULTS.rate,cap:+sCap.value||0,breakEven:+sBreak.value||0,ttGoal:+sTT.value||0,ytGoal:+sYT.value||0};save();render();toast('Settings saved');}
+function clearAll(){if(!confirmDelete('ALL weeks'))return;state.weeks=[];state.sample=false;save();render();toast('All data cleared');}
+
+function parseCSV(text){
+  const out=[];text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).forEach(line=>{
+    const c=line.split(',').map(x=>x.trim().replace(/^"|"$/g,''));
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(c[0]))return;
+    const w={};FIELDS.forEach((k,i)=>{const v=c[i]??'';w[k]=k==='week_start'?v:(v===''||isNaN(+v)?'':+v);});out.push(w);});
+  return out;
+}
+function pasteCSV(){const rows=parseCSV(document.getElementById('csvPaste').value);if(!rows.length){toast('No valid lines found');return;}
+  if(state.sample){state.weeks=[];state.sample=false;}rows.forEach(upsert);save();render();document.getElementById('csvPaste').value='';toast(rows.length+' week(s) added');}
+function toCSV(){return [FIELDS.join(',')].concat(sorted().map(w=>FIELDS.map(k=>w[k]??'').join(','))).join('\n');}
+function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();}
+function downloadCSV(){dl('priya-analytics.csv',toCSV(),'text/csv');}
+function exportJSON(){dl('priya-analytics-backup.json',JSON.stringify(state,null,2),'application/json');}
+document.getElementById('importFile').addEventListener('change',async e=>{
+  const file=e.target.files[0];if(!file)return;const text=await file.text();
+  try{
+    if(file.name.endsWith('.csv')){const rows=parseCSV(text);if(state.sample){state.weeks=[];state.sample=false;}rows.forEach(upsert);toast(rows.length+' week(s) imported');}
+    else{const s=JSON.parse(text);if(!Array.isArray(s.weeks))throw 0;state={weeks:s.weeks,settings:{...DEFAULTS,...(s.settings||{})},sample:!!s.sample};toast('Backup restored');}
+    save();renderSettings();render();
+  }catch(err){toast('That file could not be read');}
+  e.target.value='';
+});
+
+function loadSample(){
+  if(state.weeks.length&&!state.sample&&!confirmDelete('your current weeks and load sample data'))return;
+  const s=[
+    ['2026-12-14',3,9.8,820,410,64,18,58,41,0,0,0,0],
+    ['2026-12-21',3,8.9,2150,960,190,47,62,45,0,0,0,0],
+    ['2026-12-28',3,8.6,4300,1880,410,96,66,49,7.5,0,0,0],
+    ['2027-01-04',3,9.1,7900,3100,760,170,69,52,19,0,0,0],
+  ];
+  state.weeks=s.map(r=>Object.fromEntries(FIELDS.map((k,i)=>[k,r[i]])));state.sample=true;save();render();toast('Sample data loaded');
+}
+
+async function loadAuto(){
+  try{
+    const r=await fetch('data.json',{cache:'no-store'});
+    if(!r.ok)return;
+    const j=await r.json();
+    const rows=Array.isArray(j)?j:(j.weeks||[]);
+    autoWeeks=rows.filter(w=>w&&/^\d{4}-\d{2}-\d{2}$/.test(w.week_start));
+    if(autoWeeks.length&&state.sample){state.weeks=[];state.sample=false;save();}
+    const el=document.getElementById('autoNote');
+    if(el){el.textContent=autoWeeks.length?`${autoWeeks.length} week(s) loaded automatically${j.updated_at?' · last update '+new Date(j.updated_at).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}):''}`:'Waiting for the first Monday update';}
+    render();
+  }catch(e){/* opened as a local file or offline: hand-entered weeks only */}
+}
+load();renderSettings();render();loadAuto();
+if(typeof Chart==='undefined')toast('Charts need an internet connection to load');
+</script>
+</body>
+</html>
