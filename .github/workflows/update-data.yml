@@ -1,0 +1,42 @@
+name: Update channel figures
+
+on:
+  schedule:
+    - cron: "17 6 * * *"   # every day at 06:17 UTC (06:17 UK time in winter, 07:17 in summer)
+  workflow_dispatch: {}    # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch figures from Naive
+        env:
+          NAIVE_API_KEY: ${{ secrets.NAIVE_API_KEY }}
+        run: python3 scripts/update_data.py
+
+      - name: Save changes
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data.json _debug/last_run.json 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "Nothing to commit."
+          else
+            git commit -m "Update channel figures ($(date -u +%Y-%m-%d))"
+            git push
+          fi
