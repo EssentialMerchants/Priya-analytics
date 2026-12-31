@@ -1,38 +1,38 @@
 {
-  "started_at": "2026-12-30T14:27:02.681997+00:00",
+  "started_at": "2026-12-31T14:39:24.288940+00:00",
   "calls": [
     {
       "method": "GET",
       "path": "/credits/spend/workspaces",
       "params": {
         "from": "2026-12-28T00:00:00Z",
-        "to": "2026-12-30T14:27:02.682014Z",
+        "to": "2026-12-31T14:39:24.288952Z",
         "workspace": "org_n9ssw34s6w84j4zp8de2bg1611"
       },
       "status": 403,
-      "error": "{\"type\":\"https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-1xxx-errors/error-1010/\",\"title\":\"Error 1010: Access denied\",\"status\":403,\"detail\":\"The site owner has blocked access based on your browser's signature.\",\"instance\":\"a721b9167bf76cdb\",\"error_code\":1010,\"e"
+      "error": "{\"type\":\"https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-1xxx-errors/error-1010/\",\"title\":\"Error 1010: Access denied\",\"status\":403,\"detail\":\"The site owner has blocked access based on your browser's signature.\",\"instance\":\"a72a0891bb1a081f\",\"error_code\":1010,\"e"
     },
     {
       "method": "GET",
       "path": "/credits/spend_by_workspace",
       "params": {
         "from": "2026-12-28T00:00:00Z",
-        "to": "2026-12-30T14:27:02.682014Z",
+        "to": "2026-12-31T14:39:24.288952Z",
         "workspace": "org_n9ssw34s6w84j4zp8de2bg1611"
       },
       "status": 403,
-      "error": "{\"type\":\"https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-1xxx-errors/error-1010/\",\"title\":\"Error 1010: Access denied\",\"status\":403,\"detail\":\"The site owner has blocked access based on your browser's signature.\",\"instance\":\"a721b916ad5a617a\",\"error_code\":1010,\"e"
+      "error": "{\"type\":\"https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-1xxx-errors/error-1010/\",\"title\":\"Error 1010: Access denied\",\"status\":403,\"detail\":\"The site owner has blocked access based on your browser's signature.\",\"instance\":\"a72a0891f8a3d6eb\",\"error_code\":1010,\"e"
     },
     {
       "method": "GET",
       "path": "/credits/spend",
       "params": {
         "from": "2026-12-28T00:00:00Z",
-        "to": "2026-12-30T14:27:02.682014Z",
+        "to": "2026-12-31T14:39:24.288952Z",
         "workspace": "org_n9ssw34s6w84j4zp8de2bg1611"
       },
       "status": 403,
-      "error": "{\"type\":\"https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-1xxx-errors/error-1010/\",\"title\":\"Error 1010: Access denied\",\"status\":403,\"detail\":\"The site owner has blocked access based on your browser's signature.\",\"instance\":\"a721b916ec6c54b2\",\"error_code\":1010,\"e"
+      "error": "{\"type\":\"https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-1xxx-errors/error-1010/\",\"title\":\"Error 1010: Access denied\",\"status\":403,\"detail\":\"The site owner has blocked access based on your browser's signature.\",\"instance\":\"a72a08925826632c\",\"error_code\":1010,\"e"
     },
     {
       "method": "GET",
@@ -42,7 +42,7 @@
         "workspace": "org_n9ssw34s6w84j4zp8de2bg1611"
       },
       "status": 403,
-      "error": "{\"type\":\"https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-1xxx-errors/error-1010/\",\"title\":\"Error 1010: Access denied\",\"status\":403,\"detail\":\"The site owner has blocked access based on your browser's signature.\",\"instance\":\"a721b9170876d6b9\",\"error_code\":1010,\"e"
+      "error": "{\"type\":\"https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-1xxx-errors/error-1010/\",\"title\":\"Error 1010: Access denied\",\"status\":403,\"detail\":\"The site owner has blocked access based on your browser's signature.\",\"instance\":\"a72a08928d01c119\",\"error_code\":1010,\"e"
     },
     {
       "method": "GET",
@@ -51,7 +51,7 @@
         "workspace": "org_n9ssw34s6w84j4zp8de2bg1611"
       },
       "status": 403,
-      "error": "{\"type\":\"https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-1xxx-errors/error-1010/\",\"title\":\"Error 1010: Access denied\",\"status\":403,\"detail\":\"The site owner has blocked access based on your browser's signature.\",\"instance\":\"a721b9172d62d683\",\"error_code\":1010,\"e"
+      "error": "{\"type\":\"https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-1xxx-errors/error-1010/\",\"title\":\"Error 1010: Access denied\",\"status\":403,\"detail\":\"The site owner has blocked access based on your browser's signature.\",\"instance\":\"a72a0892c8a39c2b\",\"error_code\":1010,\"e"
     },
     {
       "method": "GET",
@@ -60,7 +60,7 @@
         "workspace": "org_n9ssw34s6w84j4zp8de2bg1611"
       },
       "status": 403,
-      "error": "{\"type\":\"https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-1xxx-errors/error-1010/\",\"title\":\"Error 1010: Access denied\",\"status\":403,\"detail\":\"The site owner has blocked access based on your browser's signature.\",\"instance\":\"a721b9176bd80556\",\"error_code\":1010,\"e"
+      "error": "{\"type\":\"https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-1xxx-errors/error-1010/\",\"title\":\"Error 1010: Access denied\",\"status\":403,\"detail\":\"The site owner has blocked access based on your browser's signature.\",\"instance\":\"a72a08931df168f3\",\"error_code\":1010,\"e"
     }
   ],
   "notes": [
